@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuenta regresiva a la libertad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070c;
+    --ink: #f4f1ea;
+    --muted: rgba(244, 241, 234, 0.55);
+    --gold: #e8c168;
+    --gold-soft: rgba(232, 193, 104, 0.35);
+    --violet: #8b5cf6;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-border: rgba(255, 255, 255, 0.09);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ---- fondo con brillos animados ---- */
+  .glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-1 {
+    width: 55vmax; height: 55vmax;
+    background: radial-gradient(circle, #6d28d9 0%, transparent 65%);
+    top: -20vmax; left: -15vmax;
+    animation: drift1 22s ease-in-out infinite alternate;
+  }
+  .glow-2 {
+    width: 45vmax; height: 45vmax;
+    background: radial-gradient(circle, #b45309 0%, transparent 65%);
+    bottom: -18vmax; right: -12vmax;
+    animation: drift2 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(8vmax, 6vmax) scale(1.15); }
+  }
+  @keyframes drift2 {
+    from { transform: translate(0, 0) scale(1.1); }
+    to   { transform: translate(-7vmax, -5vmax) scale(0.95); }
+  }
+
+  /* grano sutil */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  main {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 4rem 1.5rem;
+    max-width: 60rem;
+    width: 100%;
+    animation: enter 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.4rem;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: '';
+    display: inline-block;
+    width: 2.2rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-soft));
+    vertical-align: middle;
+    margin: 0 0.9rem;
+  }
+  .eyebrow::after {
+    background: linear-gradient(90deg, var(--gold-soft), transparent);
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 380;
+    font-size: clamp(1.7rem, 4.6vw, 3.4rem);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.6rem;
+  }
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(105deg, var(--gold) 20%, #f5e3b3 50%, var(--gold) 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% auto;
+    animation: shimmer 5s linear infinite;
+  }
+  @keyframes shimmer {
+    to { background-position: 200% center; }
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-weight: 300;
+    font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+    margin-bottom: 3.2rem;
+  }
+
+  /* ---- contador ---- */
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.6rem, 2.2vw, 1.4rem);
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+
+  .unit {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 1.1rem;
+    padding: clamp(1.1rem, 3vw, 1.8rem) clamp(0.9rem, 2.8vw, 1.6rem);
+    min-width: clamp(4.6rem, 18vw, 8rem);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s ease, border-color 0.35s ease;
+  }
+  .unit:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold-soft);
+  }
+  .unit::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232,193,104,0.5), transparent);
+  }
+
+  .value {
+    font-size: clamp(2rem, 7vw, 3.8rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    display: block;
+  }
+  .value.tick {
+    animation: tick 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes tick {
+    0%   { transform: translateY(-0.35em); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  .label {
+    display: block;
+    margin-top: 0.7rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* separador de dos puntos */
+  .sep {
+    align-self: center;
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+    color: var(--gold-soft);
+    font-weight: 300;
+    padding-bottom: 1.6rem;
+    user-select: none;
+  }
+
+  /* ---- barra de progreso ---- */
+  .progress-wrap {
+    max-width: 34rem;
+    margin: 0 auto 1.1rem;
+  }
+  .progress-track {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--violet), var(--gold));
+    transition: width 1s linear;
+  }
+  .progress-note {
+    margin-top: 0.8rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .progress-note strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .date-line {
+    margin-top: 2.6rem;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 340;
+    color: var(--muted);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* ---- estado final ---- */
+  .finished h1 {
+    font-size: clamp(2.2rem, 6vw, 4.6rem);
+  }
+  .hidden { display: none !important; }
+
+  #done {
+    animation: enter 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #done .big {
+    font-family: 'Fraunces', serif;
+    font-weight: 420;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+    background: linear-gradient(105deg, var(--gold) 20%, #fff4d6 50%, var(--gold) 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% auto;
+    animation: shimmer 4s linear infinite;
+  }
+  #done p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-weight: 300;
+  }
+
+  @media (max-width: 480px) {
+    .sep { display: none; }
+    .countdown { gap: 0.7rem; }
+    .unit { min-width: calc(50% - 0.7rem); }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<main>
+  <div id="counting">
+    <p class="eyebrow">Cuenta regresiva</p>
+    <h1>Días para dejar a tus<br><em>compañeros de mierda</em></h1>
+    <p class="subtitle">Aguanta un poco más. La libertad ya tiene fecha.</p>
+
+    <div class="countdown" aria-live="polite">
+      <div class="unit">
+        <span class="value" id="days">--</span>
+        <span class="label">Días</span>
+      </div>
+      <span class="sep">:</span>
+      <div class="unit">
+        <span class="value" id="hours">--</span>
+        <span class="label">Horas</span>
+      </div>
+      <span class="sep">:</span>
+      <div class="unit">
+        <span class="value" id="minutes">--</span>
+        <span class="label">Minutos</span>
+      </div>
+      <span class="sep">:</span>
+      <div class="unit">
+        <span class="value" id="seconds">--</span>
+        <span class="label">Segundos</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+      <p class="progress-note"><strong id="percent">0%</strong> del camino recorrido</p>
+    </div>
+
+    <p class="date-line">6 de septiembre de 2026, medianoche</p>
+  </div>
+
+  <div id="done" class="hidden">
+    <p class="eyebrow">Se acabó</p>
+    <p class="big">Eres libre.</p>
+    <p>Nunca más. Ahora empieza lo bueno.</p>
+  </div>
+</main>
+
+<script>
+  const TARGET = new Date(2026, 8, 6, 0, 0, 0).getTime();
+  const START = new Date(2026, 7, 19, 0, 0, 0).getTime();
+
+  const els = {
+    days: document.getElementById('days'),
+    hours: document.getElementById('hours'),
+    minutes: document.getElementById('minutes'),
+    seconds: document.getElementById('seconds'),
+    progress: document.getElementById('progress'),
+    percent: document.getElementById('percent'),
+    counting: document.getElementById('counting'),
+    done: document.getElementById('done')
+  };
+
+  const pad = n => String(n).padStart(2, '0');
+
+  function setValue(el, text) {
+    if (el.textContent !== text) {
+      el.textContent = text;
+      el.classList.remove('tick');
+      void el.offsetWidth;
+      el.classList.add('tick');
+    }
+  }
+
+  function update() {
+    const now = Date.now();
+    const diff = TARGET - now;
+
+    if (diff <= 0) {
+      els.counting.classList.add('hidden');
+      els.done.classList.remove('hidden');
+      document.body.classList.add('finished');
+      clearInterval(timer);
+      return;
+    }
+
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff / 3600000) % 24;
+    const m = Math.floor(diff / 60000) % 60;
+    const s = Math.floor(diff / 1000) % 60;
+
+    setValue(els.days, String(d));
+    setValue(els.hours, pad(h));
+    setValue(els.minutes, pad(m));
+    setValue(els.seconds, pad(s));
+
+    const total = TARGET - START;
+    const elapsed = Math.min(Math.max(now - START, 0), total);
+    const pct = (elapsed / total) * 100;
+    els.progress.style.width = pct.toFixed(2) + '%';
+    els.percent.textContent = pct.toFixed(1) + '%';
+  }
+
+  update();
+  const timer = setInterval(update, 1000);
+</script>
+
+</body>
+</html>
